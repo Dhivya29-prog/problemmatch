@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
 
@@ -32,7 +33,8 @@ function formatEducation(degree, yearOfStudy) {
 }
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+  const { user, profileComplete, refreshProfileStatus } = useAuth()
+  const navigate = useNavigate()
 
   const [fullName, setFullName] = useState('')
   const [institution, setInstitution] = useState('')
@@ -140,7 +142,28 @@ export default function ProfilePage() {
       setError('Full name is required.')
       return
     }
+    if (!degree.trim()) {
+      setError('Degree / Program is required.')
+      return
+    }
+    if (!yearOfStudy.trim()) {
+      setError('Year of Study is required.')
+      return
+    }
+    if (!bio.trim()) {
+      setError('Short bio is required.')
+      return
+    }
+    if (selectedSkillIds.length === 0) {
+      setError('Please select at least one skill.')
+      return
+    }
+    if (selectedDomains.length === 0) {
+      setError('Please select at least one domain of interest.')
+      return
+    }
 
+    const wasIncomplete = profileComplete === false
     setSaving(true)
     try {
       const { error: upsertError } = await supabase.from('profiles').upsert(
@@ -175,6 +198,11 @@ export default function ProfilePage() {
         if (insertSkillsError) throw insertSkillsError
       }
 
+      const isNowComplete = await refreshProfileStatus()
+      if (wasIncomplete && isNowComplete) {
+        navigate('/dashboard', { replace: true })
+        return
+      }
       setSuccess('Profile saved successfully.')
     } catch (err) {
       setError(err?.message || 'Failed to save profile.')
@@ -198,6 +226,15 @@ export default function ProfilePage() {
         <p className="mt-1 text-sm text-slate-600">
           Keep your education, skills, and domains of interest up to date for better problem matches.
         </p>
+
+        {profileComplete === false && (
+          <div
+            role="status"
+            className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-medium text-indigo-800"
+          >
+            Welcome to SolveBridge! Please complete your required profile details (education, bio, skills, and domains of interest) to continue to your Dashboard.
+          </div>
+        )}
 
         {error && (
           <div
@@ -260,7 +297,7 @@ export default function ProfilePage() {
                 htmlFor="profile-degree"
                 className="block text-sm font-medium text-slate-700"
               >
-                Degree / Program
+                Degree / Program *
               </label>
               <input
                 id="profile-degree"
@@ -277,7 +314,7 @@ export default function ProfilePage() {
                 htmlFor="profile-year"
                 className="block text-sm font-medium text-slate-700"
               >
-                Year of Study
+                Year of Study *
               </label>
               <select
                 id="profile-year"
@@ -300,7 +337,7 @@ export default function ProfilePage() {
               htmlFor="profile-bio"
               className="block text-sm font-medium text-slate-700"
             >
-              Short Bio
+              Short Bio *
             </label>
             <textarea
               id="profile-bio"
@@ -314,7 +351,7 @@ export default function ProfilePage() {
 
           <div>
             <span className="block text-sm font-medium text-slate-700">
-              Skills
+              Skills *
             </span>
             {availableSkills.length === 0 ? (
               <p className="mt-1.5 text-xs text-slate-500">
@@ -345,7 +382,7 @@ export default function ProfilePage() {
 
           <div>
             <span className="block text-sm font-medium text-slate-700">
-              Domains of Interest
+              Domains of Interest *
             </span>
             {availableDomains.length === 0 ? (
               <p className="mt-1.5 text-xs text-slate-500">

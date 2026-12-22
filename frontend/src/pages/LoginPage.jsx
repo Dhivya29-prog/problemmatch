@@ -9,18 +9,37 @@ const AUTH_BG_STYLE = {
 }
 
 export default function LoginPage() {
-  const { user, signIn } = useAuth()
+  const { user, loading, profileComplete, profileLoading, signIn } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const redirectTo = location.state?.from?.pathname || '/dashboard'
+  const fromPath = location.state?.from?.pathname
+  const redirectTo =
+    fromPath && fromPath !== '/login' && fromPath !== '/register'
+      ? fromPath
+      : '/dashboard'
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  if (loading || (user && (profileLoading || profileComplete === null))) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-sm font-medium text-slate-600">
+          Checking session...
+        </div>
+      </div>
+    )
+  }
+
   if (user) {
-    return <Navigate to="/dashboard" replace />
+    return (
+      <Navigate
+        to={profileComplete === false ? '/profile' : '/dashboard'}
+        replace
+      />
+    )
   }
 
   const validate = () => {
@@ -45,10 +64,17 @@ export default function LoginPage() {
 
     setSubmitting(true)
     try {
-      await signIn({ email: email.trim(), password })
-      navigate(redirectTo, { replace: true })
+      const result = await signIn({ email: email.trim(), password })
+      const target =
+        result?.profileComplete === false ? '/profile' : redirectTo
+      navigate(target, { replace: true })
     } catch (err) {
-      setError(err?.message || 'Invalid email or password.')
+      const msg = err?.message?.toLowerCase() || ''
+      if (msg.includes('email not confirmed')) {
+        setError('Please verify your email address before logging in.')
+      } else {
+        setError('Invalid username or password.')
+      }
     } finally {
       setSubmitting(false)
     }
@@ -138,12 +164,12 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-7 text-center text-sm text-[#565E7E]">
-            New to SolveBridge?{' '}
+            New User?{' '}
             <Link
               to="/register"
               className="font-semibold text-[#5145E5] transition hover:text-[#3730A3] hover:underline"
             >
-              Create an account
+              Register
             </Link>
           </p>
         </div>

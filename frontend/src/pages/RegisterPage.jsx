@@ -9,7 +9,7 @@ const AUTH_BG_STYLE = {
 }
 
 export default function RegisterPage() {
-  const { user, signUp } = useAuth()
+  const { user, loading, profileComplete, profileLoading, signUp } = useAuth()
   const navigate = useNavigate()
 
   const [fullName, setFullName] = useState('')
@@ -19,8 +19,23 @@ export default function RegisterPage() {
   const [success, setSuccess] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  if (loading || (user && (profileLoading || profileComplete === null))) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <div className="text-sm font-medium text-slate-600">
+          Checking session...
+        </div>
+      </div>
+    )
+  }
+
   if (user) {
-    return <Navigate to="/dashboard" replace />
+    return (
+      <Navigate
+        to={profileComplete === false ? '/profile' : '/dashboard'}
+        replace
+      />
+    )
   }
 
   const validate = () => {
@@ -56,7 +71,7 @@ export default function RegisterPage() {
       })
 
       if (data.session) {
-        navigate('/dashboard', { replace: true })
+        navigate('/profile', { replace: true })
       } else {
         setSuccess(
           'Registration successful! Please check your email to confirm your account, then log in.'
