@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabaseClient'
+import BrandLogo from './BrandLogo'
 
 export default function Navbar() {
   const { user, signOut } = useAuth()
@@ -101,12 +102,12 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <Link
           to={user ? '/dashboard' : '/login'}
-          className="flex items-center gap-2 text-lg font-bold tracking-tight"
+          className="flex items-center gap-2.5 text-lg font-bold tracking-tight"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-bold text-white">
-            PM
+          <BrandLogo size="md" />
+          <span className="bg-gradient-to-r from-[#5145E5] to-purple-600 bg-clip-text text-transparent">
+            SolveBridge
           </span>
-          <span>ProblemMatch</span>
         </Link>
 
         {user ? (

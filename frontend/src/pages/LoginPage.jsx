@@ -1,6 +1,12 @@
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import BrandLogo from '../components/BrandLogo'
 import { useAuth } from '../context/AuthContext'
+
+const AUTH_BG_STYLE = {
+  backgroundImage:
+    'radial-gradient(circle at 12% 18%, rgba(167, 139, 250, 0.38), transparent 46%), radial-gradient(circle at 88% 82%, rgba(99, 102, 241, 0.30), transparent 46%), linear-gradient(135deg, #EDE9FE 0%, #DDD6FE 48%, #C7D2FE 100%)',
+}
 
 export default function LoginPage() {
   const { user, signIn } = useAuth()
@@ -49,77 +55,98 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-10">
-      <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h1 className="text-2xl font-bold text-slate-900">Student Login</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Sign in to access your ProblemMatch dashboard and recommendations.
-        </p>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
+    <div
+      style={AUTH_BG_STYLE}
+      className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12 sm:px-6"
+    >
+      <div className="w-full max-w-[440px]">
+        <div className="mb-8 text-center">
+          <div className="inline-flex items-center justify-center gap-3">
+            <BrandLogo size="lg" />
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#0F1733]">
+              SolveBridge
+            </h1>
           </div>
-        )}
+          <p className="mt-2.5 text-sm font-medium text-[#3F4668]">
+            Connecting real-world challenges with student talent.
+          </p>
+        </div>
 
-        <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-          <div>
-            <label
-              htmlFor="login-email"
-              className="block text-sm font-medium text-slate-700"
+        <div className="rounded-3xl border border-white/80 bg-white/95 p-7 shadow-[0_20px_60px_-15px_rgba(67,56,202,0.22)] backdrop-blur-sm sm:p-9">
+          <div className="mb-7">
+            <h2 className="text-2xl font-bold tracking-tight text-[#0F1733]">
+              Welcome back
+            </h2>
+            <p className="mt-1.5 text-sm text-[#565E7E]">
+              Sign in to access your dashboard and personalized matches.
+            </p>
+          </div>
+
+          {error && (
+            <div
+              role="alert"
+              className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"
             >
-              Email Address
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@university.edu"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
+              {error}
+            </div>
+          )}
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="block text-sm font-medium text-slate-700"
+          <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            <div>
+              <label
+                htmlFor="login-email"
+                className="block text-sm font-semibold text-[#0F1733]"
+              >
+                Email address
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="student@university.edu"
+                className="mt-1.5 w-full rounded-xl border border-[#D4D8EC] bg-[#F6F7FD] px-4 py-3 text-sm text-[#0F1733] placeholder-[#8A92B2] outline-none transition hover:border-[#A5ADF0] focus:border-[#5145E5] focus:bg-white focus:ring-4 focus:ring-[#5145E5]/15"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="login-password"
+                className="block text-sm font-semibold text-[#0F1733]"
+              >
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="mt-1.5 w-full rounded-xl border border-[#D4D8EC] bg-[#F6F7FD] px-4 py-3 text-sm text-[#0F1733] placeholder-[#8A92B2] outline-none transition hover:border-[#A5ADF0] focus:border-[#5145E5] focus:bg-white focus:ring-4 focus:ring-[#5145E5]/15"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 w-full rounded-xl bg-gradient-to-r from-[#5145E5] to-[#6D28D9] px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#5145E5]/25 transition duration-150 hover:-translate-y-0.5 hover:from-[#4338CA] hover:to-[#5B21B6] hover:shadow-xl hover:shadow-[#5145E5]/30 focus:outline-none focus:ring-4 focus:ring-[#5145E5]/25 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="mt-1.5 w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20"
-            />
-          </div>
+              {submitting ? 'Signing in...' : 'Sign in'}
+            </button>
+          </form>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-          >
-            {submitting ? 'Signing in...' : 'Log In'}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          New to ProblemMatch?{' '}
-          <Link
-            to="/register"
-            className="font-semibold text-indigo-600 hover:text-indigo-700"
-          >
-            Create an account
-          </Link>
-        </p>
+          <p className="mt-7 text-center text-sm text-[#565E7E]">
+            New to SolveBridge?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-[#5145E5] transition hover:text-[#3730A3] hover:underline"
+            >
+              Create an account
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )

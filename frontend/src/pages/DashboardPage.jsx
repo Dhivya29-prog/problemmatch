@@ -7,6 +7,7 @@ import {
   fetchUserBookmarkIds,
   removeBookmark,
 } from '../lib/bookmarks'
+import { getCached, setCached } from '../lib/cache'
 import { supabase } from '../lib/supabaseClient'
 
 const API_BASE_URL =
@@ -123,25 +124,33 @@ export default function DashboardPage() {
         setSkillsCount(profileSkillsRes.count || 0)
 
         if (session?.access_token) {
-          try {
-            const res = await fetch(`${API_BASE_URL}/api/recommendations`, {
-              headers: {
-                Authorization: `Bearer ${session.access_token}`,
-              },
-            })
-            const payload = await res.json().catch(() => ({}))
-            if (!active) return
-            if (!res.ok) {
-              setRecError(payload.detail || 'Could not load recommendations.')
-            } else {
-              setProfileComplete(payload.profile_complete !== false)
-              setRecommendations(payload.recommendations || [])
-            }
-          } catch {
-            if (active) {
-              setRecError(
-                'Recommendation service is offline. Start FastAPI on port 8000 to view personalized matches.'
-              )
+          const recCacheKey = `sb_recs_${user.id}`
+          const cachedRecs = getCached(recCacheKey)
+          if (cachedRecs) {
+            setProfileComplete(cachedRecs.profile_complete !== false)
+            setRecommendations(cachedRecs.recommendations || [])
+          } else {
+            try {
+              const res = await fetch(`${API_BASE_URL}/api/recommendations`, {
+                headers: {
+                  Authorization: `Bearer ${session.access_token}`,
+                },
+              })
+              const payload = await res.json().catch(() => ({}))
+              if (!active) return
+              if (!res.ok) {
+                setRecError(payload.detail || 'Could not load recommendations.')
+              } else {
+                setCached(recCacheKey, payload)
+                setProfileComplete(payload.profile_complete !== false)
+                setRecommendations(payload.recommendations || [])
+              }
+            } catch {
+              if (active) {
+                setRecError(
+                  'Recommendation service is offline. Start FastAPI on port 8000 to view personalized matches.'
+                )
+              }
             }
           }
         }
@@ -281,19 +290,23 @@ export default function DashboardPage() {
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
         {/* Compact Welcome Banner (no email) */}
         <div
-          className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-5 py-4 shadow-sm ${surface}`}
+          className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border px-6 py-5 shadow-sm ${
+            darkMode
+              ? 'border-indigo-900/60 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-purple-950/40 text-slate-100'
+              : 'border-indigo-100 bg-gradient-to-r from-indigo-50/90 via-white to-purple-50/70 text-slate-900'
+          }`}
         >
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl">
+            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
               Welcome back, {displayName}
             </h1>
-            <p className={`mt-0.5 text-xs sm:text-sm ${mutedText}`}>
-              Explore verified problem statements matched to your skills and interests.
+            <p className={`mt-1 text-xs sm:text-sm ${mutedText}`}>
+              Connecting real-world challenges with student talent.
             </p>
           </div>
           <Link
             to="/problems"
-            className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700"
+            className="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-indigo-500/20 transition hover:from-indigo-700 hover:to-purple-700"
           >
             Browse Explorer
           </Link>
@@ -480,10 +493,14 @@ export default function DashboardPage() {
                               <span className={`text-xs ${mutedText}`}>
                                 {item.domain}
                               </span>
-                              <span className={`text-xs ${mutedText}`}>•</span>
-                              <span className="rounded bg-slate-200/80 px-2 py-0.5 text-xs font-medium text-slate-700">
-                                {item.status_label || item.status}
-                              </span>
+                              {item.status && item.status !== 'Closed' && (
+                                <>
+                                  <span className={`text-xs ${mutedText}`}>•</span>
+                                  <span className="rounded bg-slate-200/80 px-2 py-0.5 text-xs font-medium text-slate-700">
+                                    {item.status_label || item.status}
+                                  </span>
+                                </>
+                              )}
                             </div>
                             <h3 className="text-sm font-semibold">
                               <Link
